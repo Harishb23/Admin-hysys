@@ -1,0 +1,25 @@
+# ==============================================================================
+# HYSYS TECHNOLOGIES - CPANEL APACHE / LITESPEED CONFIGURATION
+# ==============================================================================
+
+# Protect sensitive configuration files and databases
+<FilesMatch "^(\.env|\.git|.*\.sqlite|.*\.sql)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Enable Phusion Passenger Node.js Engine (for cPanel Setup Node.js App)
+<IfModule mod_passenger.c>
+    PassengerAppRoot "/home/YOUR_CPANEL_USER/hysys-backend"
+    PassengerBaseURI "/"
+    PassengerNodejs "/home/YOUR_CPANEL_USER/nodevenv/hysys-backend/20/bin/node"
+    PassengerAppType node
+    PassengerStartupFile server.js
+</IfModule>
+
+# Optional: Reverse Proxy to Local Node.js Port (if running as standalone background service)
+<IfModule mod_proxy.c>
+    # RewriteEngine On
+    # RewriteRule ^(.*)$ http://127.0.0.1:5000/$1 [P,L]
+    # ProxyPassReverse / http://127.0.0.1:5000/
+</IfModule>
