@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 
 /**
  * GET /api/settings
@@ -30,7 +30,7 @@ router.get('/', async (req, res, next) => {
  * GET /api/admin/settings
  * Admin grouped settings list
  */
-router.get('/admin/all', authenticateToken, async (req, res, next) => {
+router.get('/admin/all', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const rows = await db.getAll('SELECT * FROM settings ORDER BY group_name ASC, key_name ASC');
     return sendSuccess(res, rows, 'All settings retrieved.');
@@ -43,7 +43,7 @@ router.get('/admin/all', authenticateToken, async (req, res, next) => {
  * PUT /api/admin/settings
  * Batch update settings
  */
-router.put('/admin/batch', authenticateToken, async (req, res, next) => {
+router.put('/admin/batch', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const settingsObj = req.body; // e.g. { company_phone: "+91 ...", announcement_banner_text: "..." }
 

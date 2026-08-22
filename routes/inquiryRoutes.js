@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 const { intakeLimiter } = require('../middleware/rateLimiter');
 const { sendInquiryNotification } = require('../services/emailService');
 
@@ -126,7 +126,7 @@ router.post('/', intakeLimiter, async (req, res, next) => {
  * GET /api/admin/inquiries
  * List inquiries with pagination, status filter, and search
  */
-router.get('/admin/all', authenticateToken, async (req, res, next) => {
+router.get('/admin/all', authenticateToken, requireRole('superadmin', 'admin', 'editor', 'hr'), async (req, res, next) => {
   try {
     const { status, search, page = 1, limit = 25 } = req.query;
     const offset = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
@@ -172,7 +172,7 @@ router.get('/admin/all', authenticateToken, async (req, res, next) => {
  * PUT /api/admin/inquiries/:id/status
  * Update inquiry status ('New', 'Contacted', 'Closed')
  */
-router.put('/admin/:id/status', authenticateToken, async (req, res, next) => {
+router.put('/admin/:id/status', authenticateToken, requireRole('superadmin', 'admin', 'editor', 'hr'), async (req, res, next) => {
   try {
     const { status } = req.body;
     const valid = ['New', 'Contacted', 'Closed'];
@@ -196,7 +196,7 @@ router.put('/admin/:id/status', authenticateToken, async (req, res, next) => {
 /**
  * DELETE /api/admin/inquiries/:id
  */
-router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/:id', authenticateToken, requireRole('superadmin', 'admin'), async (req, res, next) => {
   try {
     const existing = await db.getOne('SELECT id FROM inquiries WHERE id = ?', [req.params.id]);
     if (!existing) {
@@ -214,7 +214,7 @@ router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
  * GET /api/admin/inquiries/export/csv
  * Export all inquiries as a CSV spreadsheet
  */
-router.get('/admin/export/csv', authenticateToken, async (req, res, next) => {
+router.get('/admin/export/csv', authenticateToken, requireRole('superadmin', 'admin', 'editor', 'hr'), async (req, res, next) => {
   try {
     const inquiries = await db.getAll('SELECT * FROM inquiries ORDER BY created_at DESC');
 

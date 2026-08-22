@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 const { uploadResume, resumesDir } = require('../middleware/upload');
 const { intakeLimiter } = require('../middleware/rateLimiter');
 const { sendApplicationNotification } = require('../services/emailService');
@@ -203,7 +203,7 @@ router.post('/apply', intakeLimiter, uploadResume.single('Resume'), handleApplic
  * GET /api/admin/careers/jobs
  * List all jobs (published, draft, archived)
  */
-router.get('/admin/jobs', authenticateToken, async (req, res, next) => {
+router.get('/admin/jobs', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const jobs = await db.getAll('SELECT * FROM jobs ORDER BY order_index ASC, created_at DESC');
     const formatted = jobs.map(formatJob);
@@ -217,7 +217,7 @@ router.get('/admin/jobs', authenticateToken, async (req, res, next) => {
  * POST /api/admin/careers/jobs
  * Create a new job opening
  */
-router.post('/admin/jobs', authenticateToken, async (req, res, next) => {
+router.post('/admin/jobs', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const {
       title,
@@ -256,7 +256,7 @@ router.post('/admin/jobs', authenticateToken, async (req, res, next) => {
  * PUT /api/admin/careers/jobs/:id
  * Update job opening
  */
-router.put('/admin/jobs/:id', authenticateToken, async (req, res, next) => {
+router.put('/admin/jobs/:id', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM jobs WHERE id = ?', [id]);
@@ -305,7 +305,7 @@ router.put('/admin/jobs/:id', authenticateToken, async (req, res, next) => {
  * DELETE /api/admin/careers/jobs/:id
  * Delete or archive job opening
  */
-router.delete('/admin/jobs/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/jobs/:id', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM jobs WHERE id = ?', [id]);
@@ -324,7 +324,7 @@ router.delete('/admin/jobs/:id', authenticateToken, async (req, res, next) => {
  * GET /api/admin/careers/applications
  * List candidates with pagination and filters
  */
-router.get('/admin/applications', authenticateToken, async (req, res, next) => {
+router.get('/admin/applications', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const { status, search, department, page = 1, limit = 20 } = req.query;
     const offset = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
@@ -387,7 +387,7 @@ router.get('/admin/applications', authenticateToken, async (req, res, next) => {
  * GET /api/admin/careers/applications/:id
  * Retrieve candidate details
  */
-router.get('/admin/applications/:id', authenticateToken, async (req, res, next) => {
+router.get('/admin/applications/:id', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const app = await db.getOne(
       `SELECT a.*, j.title as job_title, j.department as job_department 
@@ -411,7 +411,7 @@ router.get('/admin/applications/:id', authenticateToken, async (req, res, next) 
  * PUT /api/admin/careers/applications/:id/status
  * Update applicant status ('New', 'Reviewed', 'Shortlisted', 'Rejected')
  */
-router.put('/admin/applications/:id/status', authenticateToken, async (req, res, next) => {
+router.put('/admin/applications/:id/status', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const { status } = req.body;
     const validStatuses = ['New', 'Reviewed', 'Shortlisted', 'Rejected'];
@@ -436,7 +436,7 @@ router.put('/admin/applications/:id/status', authenticateToken, async (req, res,
  * GET /api/admin/careers/applications/:id/resume
  * Securely download candidate resume with original filename
  */
-router.get('/admin/applications/:id/resume', authenticateToken, async (req, res, next) => {
+router.get('/admin/applications/:id/resume', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const app = await db.getOne('SELECT resume_path, resume_original_name FROM applications WHERE id = ?', [req.params.id]);
     if (!app || !app.resume_path) {
@@ -459,7 +459,7 @@ router.get('/admin/applications/:id/resume', authenticateToken, async (req, res,
  * DELETE /api/admin/careers/applications/:id
  * Delete candidate application and purge uploaded resume
  */
-router.delete('/admin/applications/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/applications/:id', authenticateToken, requireRole('superadmin', 'admin', 'hr'), async (req, res, next) => {
   try {
     const app = await db.getOne('SELECT resume_path FROM applications WHERE id = ?', [req.params.id]);
     if (!app) {

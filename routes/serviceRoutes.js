@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 
 function parseJson(val, fallback = null) {
   if (!val) return fallback;
@@ -30,7 +30,7 @@ function formatService(s) {
 /**
  * GET /api/services/admin/all
  */
-router.get('/admin/all', authenticateToken, async (req, res, next) => {
+router.get('/admin/all', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const services = await db.getAll('SELECT * FROM services ORDER BY order_index ASC, id ASC');
     return sendSuccess(res, services.map(formatService), 'All services retrieved.');
@@ -42,7 +42,7 @@ router.get('/admin/all', authenticateToken, async (req, res, next) => {
 /**
  * GET /api/services/admin/:id
  */
-router.get('/admin/:id', authenticateToken, async (req, res, next) => {
+router.get('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const service = await db.getOne('SELECT * FROM services WHERE id = ?', [req.params.id]);
     if (!service) {
@@ -57,7 +57,7 @@ router.get('/admin/:id', authenticateToken, async (req, res, next) => {
 /**
  * POST /api/services/admin/create
  */
-router.post('/admin/create', authenticateToken, async (req, res, next) => {
+router.post('/admin/create', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { slug, title, badge, tagline, description, image, icon_key, specs = {}, features = [], order_index = 0, status = 'published' } = req.body;
 
@@ -84,7 +84,7 @@ router.post('/admin/create', authenticateToken, async (req, res, next) => {
 /**
  * PUT /api/services/admin/:id
  */
-router.put('/admin/:id', authenticateToken, async (req, res, next) => {
+router.put('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM services WHERE id = ?', [id]);
@@ -124,7 +124,7 @@ router.put('/admin/:id', authenticateToken, async (req, res, next) => {
 /**
  * DELETE /api/services/admin/:id
  */
-router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM services WHERE id = ?', [id]);

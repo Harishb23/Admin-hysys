@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken, JWT_SECRET } = require('../middleware/auth');
+const { authenticateToken, requireRole, JWT_SECRET } = require('../middleware/auth');
 const { authLimiter } = require('../middleware/rateLimiter');
 
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
@@ -113,9 +113,9 @@ router.post('/change-password', authenticateToken, async (req, res, next) => {
 
 /**
  * GET /api/auth/users
- * List all admin users
+ * List all admin users (Admin / Superadmin only)
  */
-router.get('/users', authenticateToken, async (req, res, next) => {
+router.get('/users', authenticateToken, requireRole('superadmin', 'admin'), async (req, res, next) => {
   try {
     const users = await db.getAll('SELECT id, username, email, role, created_at FROM admins ORDER BY id ASC');
     return sendSuccess(res, users, 'Admin users retrieved.');
@@ -126,9 +126,9 @@ router.get('/users', authenticateToken, async (req, res, next) => {
 
 /**
  * POST /api/auth/users
- * Create a new separate administrator account
+ * Create a new separate administrator account (Admin / Superadmin only)
  */
-router.post('/users', authenticateToken, async (req, res, next) => {
+router.post('/users', authenticateToken, requireRole('superadmin', 'admin'), async (req, res, next) => {
   try {
     const { username, email, password, role = 'admin' } = req.body;
 
@@ -163,9 +163,9 @@ router.post('/users', authenticateToken, async (req, res, next) => {
 
 /**
  * DELETE /api/auth/users/:id
- * Delete an administrator account
+ * Delete an administrator account (Admin / Superadmin only)
  */
-router.delete('/users/:id', authenticateToken, async (req, res, next) => {
+router.delete('/users/:id', authenticateToken, requireRole('superadmin', 'admin'), async (req, res, next) => {
   try {
     const targetId = parseInt(req.params.id, 10);
     if (targetId === req.admin.id) {

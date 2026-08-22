@@ -29,6 +29,10 @@ async function initDatabase() {
         database: process.env.DB_NAME || 'hysys_db',
         waitForConnections: true,
         connectionLimit: 10,
+        maxIdle: 10,
+        idleTimeout: 60000,
+        enableKeepAlive: true,
+        keepAliveInitialDelay: 10000,
         queueLimit: 0,
         charset: 'utf8mb4'
       };
@@ -598,8 +602,17 @@ const db = {
 
   async query(sql, params = []) {
     if (dbType === 'mysql') {
-      const [rows] = await pool.query(sql, params);
-      return rows;
+      try {
+        const [rows] = await pool.query(sql, params);
+        return rows;
+      } catch (err) {
+        if (err.code === 'ECONNRESET' || err.code === 'PROTOCOL_CONNECTION_LOST' || err.code === 'ETIMEDOUT') {
+          console.warn('[DB] Connection dropped, retrying query...');
+          const [rows] = await pool.query(sql, params);
+          return rows;
+        }
+        throw err;
+      }
     }
 
     // SQLite

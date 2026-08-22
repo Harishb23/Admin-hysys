@@ -67,13 +67,74 @@ async function checkAuthAndRender() {
   }
 }
 
+let currentAdminUser = null;
+
+const ROLE_PERMISSIONS = {
+  superadmin: ['dashboard', 'jobs', 'applications', 'stats', 'insights', 'services', 'testimonials', 'inquiries', 'settings', 'users'],
+  admin: ['dashboard', 'jobs', 'applications', 'stats', 'insights', 'services', 'testimonials', 'inquiries', 'settings', 'users'],
+  editor: ['dashboard', 'stats', 'insights', 'services', 'testimonials', 'inquiries'],
+  hr: ['dashboard', 'jobs', 'applications', 'inquiries']
+};
+
+function hasAccess(tab) {
+  if (!currentAdminUser) return true;
+  const role = (currentAdminUser.role || 'admin').toLowerCase();
+  const allowedTabs = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.admin;
+  return allowedTabs.includes(tab);
+}
+
+function applyRoleBasedUI(admin) {
+  currentAdminUser = admin;
+  const role = (admin.role || 'admin').toLowerCase();
+  const allowedTabs = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.admin;
+
+  // Filter sidebar navigation links
+  const menuLinks = document.querySelectorAll('.sidebar-menu .menu-link[data-tab]');
+  menuLinks.forEach(link => {
+    const tab = link.getAttribute('data-tab');
+    const li = link.closest('.menu-item');
+    if (li) {
+      if (allowedTabs.includes(tab)) {
+        li.style.display = '';
+      } else {
+        li.style.display = 'none';
+      }
+    }
+  });
+
+  // Hide empty section headers if all children are hidden
+  const menuSections = document.querySelectorAll('.sidebar-menu .menu-section');
+  menuSections.forEach(section => {
+    let nextEl = section.nextElementSibling;
+    let hasVisibleItems = false;
+    while (nextEl && !nextEl.classList.contains('menu-section')) {
+      if (nextEl.classList.contains('menu-item') && nextEl.style.display !== 'none') {
+        hasVisibleItems = true;
+        break;
+      }
+      nextEl = nextEl.nextElementSibling;
+    }
+    section.style.display = hasVisibleItems ? '' : 'none';
+  });
+}
+
 function setupUserDisplay(admin) {
+  currentAdminUser = admin;
   const nameEl = document.getElementById('adminUsername');
   const roleEl = document.getElementById('adminRole');
   const avatarEl = document.getElementById('adminAvatar');
   if (nameEl) nameEl.textContent = admin.username;
-  if (roleEl) roleEl.textContent = admin.role;
+  
+  const roleLabels = {
+    superadmin: 'Super Admin',
+    admin: 'Administrator',
+    editor: 'Content Editor',
+    hr: 'HR Recruitment'
+  };
+  if (roleEl) roleEl.textContent = roleLabels[admin.role?.toLowerCase()] || admin.role || 'Admin';
   if (avatarEl) avatarEl.textContent = admin.username.charAt(0).toUpperCase();
+
+  applyRoleBasedUI(admin);
 }
 
 function setupLoginForm() {
@@ -114,6 +175,11 @@ function setupNavigation() {
 }
 
 function switchTab(tab) {
+  if (!hasAccess(tab)) {
+    showToast(`Access restricted: Your '${currentAdminUser?.role || 'user'}' role cannot access this section.`, 'error');
+    tab = 'dashboard';
+  }
+
   currentTab = tab;
   document.querySelectorAll('.menu-link').forEach(l => l.classList.remove('active'));
   const activeLink = document.querySelector(`.menu-link[data-tab="${tab}"]`);
@@ -177,8 +243,7 @@ function switchTab(tab) {
 
 /* ==========================================================================
    DASHBOARD OVERVIEW TAB
-   ========================================================================== */
-async function renderDashboard() {
+   ========================================================================== */async function renderDashboard() {
   try {
     const res = await API.getDashboardStats();
     const stats = res.data.kpis;
@@ -187,111 +252,123 @@ async function renderDashboard() {
     const contentEl = document.getElementById('tabContent');
     contentEl.innerHTML = `
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">Candidate Applications</span>
-            <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">📄</div>
+        ${hasAccess('applications') ? `
+          <div class="kpi-card" onclick="switchTab('applications')" style="cursor: pointer;">
+            <div class="kpi-header">
+              <span class="kpi-title">Candidate Applications</span>
+              <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">📄</div>
+            </div>
+            <div class="kpi-value">${stats.totalApplications}</div>
+            <div class="kpi-footer" style="color: ${stats.unreadResumes > 0 ? 'var(--info)' : 'var(--text-dim)'};">
+              ${stats.unreadResumes} unreviewed resumes
+            </div>
           </div>
-          <div class="kpi-value">${stats.totalApplications}</div>
-          <div class="kpi-footer" style="color: ${stats.unreadResumes > 0 ? 'var(--info)' : 'var(--text-dim)'};">
-            ${stats.unreadResumes} unreviewed resumes
-          </div>
-        </div>
+        ` : ''}
 
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">Active Job Postings</span>
-            <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">💼</div>
+        ${hasAccess('jobs') ? `
+          <div class="kpi-card" onclick="switchTab('jobs')" style="cursor: pointer;">
+            <div class="kpi-header">
+              <span class="kpi-title">Active Job Postings</span>
+              <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">💼</div>
+            </div>
+            <div class="kpi-value">${stats.activeJobs}</div>
+            <div class="kpi-footer">Careers page listings</div>
           </div>
-          <div class="kpi-value">${stats.activeJobs}</div>
-          <div class="kpi-footer">Careers page listings</div>
-        </div>
+        ` : ''}
 
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">Published Articles</span>
-            <div class="kpi-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">✍️</div>
+        ${hasAccess('insights') ? `
+          <div class="kpi-card" onclick="switchTab('insights')" style="cursor: pointer;">
+            <div class="kpi-header">
+              <span class="kpi-title">Published Articles</span>
+              <div class="kpi-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">✍️</div>
+            </div>
+            <div class="kpi-value">${stats.publishedInsights}</div>
+            <div class="kpi-footer">Insights & Case Studies</div>
           </div>
-          <div class="kpi-value">${stats.publishedInsights}</div>
-          <div class="kpi-footer">Insights & Case Studies</div>
-        </div>
+        ` : ''}
 
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">Inquiries & Leads</span>
-            <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">💬</div>
+        ${hasAccess('inquiries') ? `
+          <div class="kpi-card" onclick="switchTab('inquiries')" style="cursor: pointer;">
+            <div class="kpi-header">
+              <span class="kpi-title">Inquiries & Leads</span>
+              <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">💬</div>
+            </div>
+            <div class="kpi-value">${stats.totalInquiries}</div>
+            <div class="kpi-footer" style="color: ${stats.newInquiries > 0 ? 'var(--warning)' : 'var(--text-dim)'};">
+              ${stats.newInquiries} new client contacts
+            </div>
           </div>
-          <div class="kpi-value">${stats.totalInquiries}</div>
-          <div class="kpi-footer" style="color: ${stats.newInquiries > 0 ? 'var(--warning)' : 'var(--text-dim)'};">
-            ${stats.newInquiries} new client contacts
-          </div>
-        </div>
+        ` : ''}
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px;">
-        <!-- Recent Applications -->
-        <div class="panel">
-          <div class="panel-header">
-            <h3 class="panel-title">Recent Career Applications</h3>
-            <button class="btn btn-sm btn-secondary" onclick="switchTab('applications')">View All</button>
+        ${hasAccess('applications') ? `
+          <!-- Recent Applications -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Recent Career Applications</h3>
+              <button class="btn btn-sm btn-secondary" onclick="switchTab('applications')">View All</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Position</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recent.applications.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-dim);">No applications received yet.</td></tr>` : 
+                    recent.applications.map(a => `
+                      <tr>
+                        <td>
+                          <strong>${escapeHtml(a.full_name)}</strong><br/>
+                          <span style="font-size: 12px; color: var(--text-muted);">${escapeHtml(a.email)}</span>
+                        </td>
+                        <td>${escapeHtml(a.job_title || a.area_of_interest || 'General')}</td>
+                        <td><span class="badge-status badge-${(a.status || 'new').toLowerCase()}">${a.status}</span></td>
+                      </tr>
+                    `).join('')}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Candidate</th>
-                  <th>Position</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${recent.applications.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-dim);">No applications received yet.</td></tr>` : 
-                  recent.applications.map(a => `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(a.full_name)}</strong><br/>
-                        <span style="font-size: 12px; color: var(--text-muted);">${escapeHtml(a.email)}</span>
-                      </td>
-                      <td>${escapeHtml(a.job_title || a.area_of_interest || 'General')}</td>
-                      <td><span class="badge-status badge-${(a.status || 'new').toLowerCase()}">${a.status}</span></td>
-                    </tr>
-                  `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        ` : ''}
 
-        <!-- Recent Inquiries -->
-        <div class="panel">
-          <div class="panel-header">
-            <h3 class="panel-title">Recent Website Leads</h3>
-            <button class="btn btn-sm btn-secondary" onclick="switchTab('inquiries')">View All</button>
+        ${hasAccess('inquiries') ? `
+          <!-- Recent Inquiries -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Recent Website Leads</h3>
+              <button class="btn btn-sm btn-secondary" onclick="switchTab('inquiries')">View All</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Contact</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recent.inquiries.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-dim);">No inquiries yet.</td></tr>` : 
+                    recent.inquiries.map(i => `
+                      <tr>
+                        <td>
+                          <strong>${escapeHtml(i.name)}</strong><br/>
+                          <span style="font-size: 12px; color: var(--text-muted);">${escapeHtml(i.email)}</span>
+                        </td>
+                        <td>${escapeHtml(i.service || 'General')}</td>
+                        <td><span class="badge-status badge-${(i.status || 'new').toLowerCase()}">${i.status}</span></td>
+                      </tr>
+                    `).join('')}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Contact</th>
-                  <th>Service</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${recent.inquiries.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-dim);">No inquiries yet.</td></tr>` : 
-                  recent.inquiries.map(i => `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(i.name)}</strong><br/>
-                        <span style="font-size: 12px; color: var(--text-muted);">${escapeHtml(i.email)}</span>
-                      </td>
-                      <td>${escapeHtml(i.service || 'General')}</td>
-                      <td><span class="badge-status badge-${(i.status || 'new').toLowerCase()}">${i.status}</span></td>
-                    </tr>
-                  `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        ` : ''}
       </div>
     `;
   } catch (err) {
@@ -1630,7 +1707,7 @@ async function renderUsers() {
         <div class="table-responsive">
           <table class="data-table">
             <thead>
-              <tr>
+                <tr>
                 <th>Username</th>
                 <th>Email Address</th>
                 <th>Role</th>
@@ -1645,10 +1722,16 @@ async function renderUsers() {
                     <strong>${escapeHtml(u.username)}</strong>
                   </td>
                   <td>${escapeHtml(u.email)}</td>
-                  <td><span class="badge-status badge-published">${escapeHtml(u.role)}</span></td>
+                  <td>
+                    <span class="badge-status badge-${(u.role === 'admin' || u.role === 'superadmin') ? 'published' : u.role === 'editor' ? 'featured' : 'new'}">
+                      ${u.role === 'superadmin' ? 'Super Admin' : u.role === 'admin' ? 'Administrator' : u.role === 'editor' ? 'Content Editor' : u.role === 'hr' ? 'HR Recruitment' : u.role}
+                    </span>
+                  </td>
                   <td style="font-size: 13px; color: var(--text-muted);">${new Date(u.created_at).toLocaleDateString()}</td>
                   <td style="text-align: right;">
-                    <button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}')">Delete</button>
+                    ${u.id !== 1 && u.username !== 'admin' ? `
+                      <button class="btn-icon text-danger" title="Delete User" onclick="deleteUser(${u.id}, '${escapeHtml(u.username)}')">🗑️</button>
+                    ` : '<span style="color: var(--text-dim); font-size: 12px;">Primary Root</span>'}
                   </td>
                 </tr>
               `).join('')}
@@ -1685,11 +1768,11 @@ function openUserModal() {
               <input type="password" class="form-control" id="newUserPass" required minlength="6" placeholder="••••••••" />
             </div>
             <div class="form-group">
-              <label class="form-label">Role</label>
+              <label class="form-label">Role & System Access Permissions *</label>
               <select class="form-control" id="newUserRole">
-                <option value="admin">Admin (Full Management)</option>
-                <option value="editor">Editor (Content & Jobs)</option>
-                <option value="hr">HR (Careers & Resumes)</option>
+                <option value="admin">Administrator (Full Access to All Sections)</option>
+                <option value="editor">Content Editor (Articles, Services, Testimonials, Stats Widgets & Leads)</option>
+                <option value="hr">HR Recruitment (Job Openings, Candidate Resumes & Leads)</option>
               </select>
             </div>
           </div>

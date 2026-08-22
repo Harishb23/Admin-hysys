@@ -1,11 +1,11 @@
 -- ==============================================================================
 -- HYSYS TECHNOLOGIES - INITIAL SEED DATA
--- Default Admin: admin / Admin@123456 (bcrypt hash: $2a$10$wL4PqgE9wJb9dsm2U5GvhegY8pT2BfvWjZqZ56g2uH65e6l8gB/eK)
+-- Default Admin: admin / Admin@123456 (bcrypt hash: $2a$10$g.DMuH./aVkVidHgM5XqzuOdQ2TyrBaSnACcceyVdZu1QExASl5gG)
 -- ==============================================================================
 
 -- Insert Default Administrator
 INSERT INTO admins (username, email, password_hash, role)
-SELECT 'admin', 'admin@hysys.com', '$2a$10$3zE2Q1Tz1l7f2dZkVy3z9uX4R9L0mQ8sA5nB7vC6xD1eF3gH5jK9y', 'superadmin'
+SELECT 'admin', 'admin@hysys.com', '$2a$10$g.DMuH./aVkVidHgM5XqzuOdQ2TyrBaSnACcceyVdZu1QExASl5gG', 'superadmin'
 WHERE NOT EXISTS (SELECT 1 FROM admins WHERE username = 'admin');
 
 -- Insert Initial Categories

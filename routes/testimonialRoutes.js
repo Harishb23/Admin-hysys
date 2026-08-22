@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 
 /* ==========================================================================
    PUBLIC TESTIMONIALS
@@ -23,7 +23,7 @@ router.get('/', async (req, res, next) => {
    ADMIN TESTIMONIALS
    ========================================================================== */
 
-router.get('/admin/all', authenticateToken, async (req, res, next) => {
+router.get('/admin/all', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const testimonials = await db.getAll('SELECT * FROM testimonials ORDER BY order_index ASC, id ASC');
     return sendSuccess(res, testimonials, 'All testimonials retrieved.');
@@ -32,7 +32,7 @@ router.get('/admin/all', authenticateToken, async (req, res, next) => {
   }
 });
 
-router.post('/admin/create', authenticateToken, async (req, res, next) => {
+router.post('/admin/create', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { name, role, quote, avatar, rating = 5, department, order_index = 0, status = 'published' } = req.body;
 
@@ -53,7 +53,7 @@ router.post('/admin/create', authenticateToken, async (req, res, next) => {
   }
 });
 
-router.put('/admin/:id', authenticateToken, async (req, res, next) => {
+router.put('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM testimonials WHERE id = ?', [id]);
@@ -84,7 +84,7 @@ router.put('/admin/:id', authenticateToken, async (req, res, next) => {
   }
 });
 
-router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM testimonials WHERE id = ?', [id]);

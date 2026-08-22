@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database/db');
 const { sendSuccess, sendError } = require('../middleware/errorHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, requireRole } = require('../middleware/auth');
 
 function parseJson(val, fallback = []) {
   if (!val) return fallback;
@@ -129,7 +129,7 @@ router.get('/:slug', async (req, res, next) => {
     }
 
     // Increment view count asynchronously
-    db.execute('UPDATE insights SET views_count = views_count + 1 WHERE id = ?', [article.id]).catch(() => {});
+    db.execute('UPDATE insights SET views_count = views_count + 1 WHERE id = ?', [article.id]).catch(() => { });
 
     return sendSuccess(res, formatArticle(article), 'Article details retrieved.');
   } catch (err) {
@@ -145,7 +145,7 @@ router.get('/:slug', async (req, res, next) => {
  * GET /api/admin/insights
  * List all articles for CMS management
  */
-router.get('/admin/all', authenticateToken, async (req, res, next) => {
+router.get('/admin/all', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { status, category, search, page = 1, limit = 50 } = req.query;
     const offset = (Math.max(1, parseInt(page, 10)) - 1) * parseInt(limit, 10);
@@ -196,7 +196,7 @@ router.get('/admin/all', authenticateToken, async (req, res, next) => {
  * GET /api/admin/insights/:id
  * Retrieve single article for CMS editor
  */
-router.get('/admin/:id', authenticateToken, async (req, res, next) => {
+router.get('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const article = await db.getOne('SELECT * FROM insights WHERE id = ?', [req.params.id]);
     if (!article) {
@@ -212,7 +212,7 @@ router.get('/admin/:id', authenticateToken, async (req, res, next) => {
  * POST /api/admin/insights
  * Create a new article
  */
-router.post('/admin/create', authenticateToken, async (req, res, next) => {
+router.post('/admin/create', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const {
       title,
@@ -279,7 +279,7 @@ router.post('/admin/create', authenticateToken, async (req, res, next) => {
  * PUT /api/admin/insights/:id
  * Update existing article
  */
-router.put('/admin/:id', authenticateToken, async (req, res, next) => {
+router.put('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM insights WHERE id = ?', [id]);
@@ -344,7 +344,7 @@ router.put('/admin/:id', authenticateToken, async (req, res, next) => {
  * DELETE /api/admin/insights/:id
  * Delete article
  */
-router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
+router.delete('/admin/:id', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { id } = req.params;
     const existing = await db.getOne('SELECT * FROM insights WHERE id = ?', [id]);
@@ -363,7 +363,7 @@ router.delete('/admin/:id', authenticateToken, async (req, res, next) => {
  * POST /api/admin/insights/categories
  * Add category
  */
-router.post('/admin/categories', authenticateToken, async (req, res, next) => {
+router.post('/admin/categories', authenticateToken, requireRole('superadmin', 'admin', 'editor'), async (req, res, next) => {
   try {
     const { name, slug, description } = req.body;
     if (!name) {
