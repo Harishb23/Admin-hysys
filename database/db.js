@@ -308,51 +308,8 @@ function seedSqliteData() {
     sqliteDb.run(`INSERT OR IGNORE INTO categories (name, slug, description) VALUES (?, ?, ?)`, cat);
   }
 
-  // Default Jobs
-  const jobs = [
-    [
-      'Senior AV Systems Integration Engineer',
-      'Engineering',
-      '5+ Years',
-      'Bangalore / On-site',
-      'Full-time',
-      'Lead high-end architectural AV and automation deployments for ultra-luxury residential and commercial projects.',
-      JSON.stringify(["Design, calibrate, and program high-end audio/video distribution systems (Crestron, Control4, Lutron, Savant).", "Perform on-site commissioning, speaker acoustic testing, and DSP configuration.", "Collaborate closely with architects, interior designers, and MEP contractors."]),
-      JSON.stringify(["Bachelor’s in Electrical / Electronics / Sound Engineering or equivalent experience.", "5+ years hands-on experience in high-end AV installation and control programming.", "Certifications in CTS-D, CTS-I, Crestron, or Control4 preferred."]),
-      'published',
-      1
-    ],
-    [
-      'Smart Automation Programmer (Crestron / KNX)',
-      'Automation & Software',
-      '3-5 Years',
-      'Mumbai / Hybrid',
-      'Full-time',
-      'Develop sophisticated custom automation logic, touch-panel interfaces, and IoT protocols for flagship luxury installations.',
-      JSON.stringify(["Program Crestron SIMPL#/HTML5 and KNX automation controllers.", "Develop responsive custom UI touch panels for iOS/Android and in-wall displays.", "Integrate HVAC, smart shading, biometric security, and circadian lighting systems."]),
-      JSON.stringify(["Proficiency in Crestron SIMPL Windows, SIMPL#, KNX ETS, or Lutron HomeWorks QSX.", "Strong background in networking (VLANs, multicast, IGMP snooping, TCP/IP)."]),
-      'published',
-      2
-    ],
-    [
-      'Acoustic Design & Spatial Audio Specialist',
-      'Acoustics & Audio',
-      '4+ Years',
-      'Bangalore / Hyderabad',
-      'Full-time',
-      'Perform acoustic room modelling, reverberation decay analysis (RT60), and Dolby Atmos speaker layout calibration.',
-      JSON.stringify(["Conduct 3D acoustic simulation using EASE and Odeon software.", "Specify acoustic treatment fabrics, diffusers, bass traps, and sound isolation assemblies.", "Calibrate Dirac Live, Trinnov, and StormAudio spatial processors."]),
-      JSON.stringify(["Degree in Acoustical Engineering, Physics, or Audio Production.", "Proven track record in high-end private screening rooms and studio acoustics."]),
-      'published',
-      3
-    ]
-  ];
-  for (const job of jobs) {
-    sqliteDb.run(
-      `INSERT INTO jobs (title, department, experienceLevel, location, jobType, summary, responsibilities, requirements, status, order_index) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      job
-    );
-  }
+  // Default Jobs - Start clean (No placeholder jobs)
+  // Jobs can be added via the Admin CMS "+ Post New Job" console
 
   // Default Insights (Synced with Frontend & Admin CMS)
   const articles = [
@@ -504,36 +461,144 @@ function seedSqliteData() {
     );
   }
 
-  // Default Services
+  // Default Services & Solutions Catalog
   const services = [
     [
-      'home-cinema-acoustics',
-      'Private Screening Rooms & Home Cinema',
-      'Cinematic Excellence',
-      'Reference-grade 4K/8K HDR visuals and Dolby Atmos spatial audio calibrated to studio precision.',
-      'We engineer turnkey private screening rooms with custom acoustic modeling, bespoke ergonomic seating, motorized masking screens, and laser projection.',
-      'Film',
-      JSON.stringify({ Visuals: "Native 4K / 8K Laser Projection", Audio: "Dolby Atmos 9.4.6 / 11.4.8 Layouts", Calibration: "Dirac Live & Trinnov Optimizer" }),
-      JSON.stringify(["Architectural 3D Acoustic Simulation", "Commercial-Grade Sound Isolation Assemblies", "Concealed High-Fidelity Audio Enclosures"]),
+      'av-design',
+      'AV Design & Consulting',
+      'Architectural Synergy',
+      'Thoughtful technology planning connecting space requirements with sensory experience.',
+      'Comprehensive technology planning evaluating acoustics, sightlines, architectural constraints, and user workflows to produce detailed conceptual schematics.',
+      'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=1200&q=80',
+      'design',
+      JSON.stringify(['Space Planning', 'AV Strategy', 'System Design', 'Technology Consulting']),
       1,
       'published'
     ],
     [
-      'smart-home-automation',
-      'Intelligent Home Automation',
-      'Seamless Living',
-      'Intuitive centralized control orchestrating lighting, climate, entertainment, and biometric security.',
-      'Unify every system in your estate through bespoke touchscreen interfaces, mobile dashboards, and intelligent schedule automation.',
-      'Cpu',
-      JSON.stringify({ Protocols: "KNX, Crestron, Lutron, Matter", Interface: "Custom In-Wall Glass Panels & Mobile Apps" }),
-      JSON.stringify(["One-touch scene recall", "Smart HVAC and motorized shading synchronicity", "Multi-zone whole-home high-res audio"]),
+      'system-engineering',
+      'System Engineering',
+      'Technical Precision',
+      'Transforming technology requirements into reliable, scalable systems.',
+      'Detailed engineering delivering single-line signal flow schematics, equipment schedules, thermal calculations, and rack layout elevations.',
+      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
+      'engineering',
+      JSON.stringify(['System Architecture', 'Signal Flow', 'Equipment Planning', 'Technical Documentation']),
       2,
+      'published'
+    ],
+    [
+      'av-integration',
+      'AV Integration',
+      'Unified Systems',
+      'Fusing displays, audio, conferencing, control and automation into one environment.',
+      'Complete integration bridging disparate hardware and software ecosystems into intuitive, single-touch interfaces.',
+      'https://images.unsplash.com/photo-1595769816263-9b910be24d5f?auto=format&fit=crop&w=1200&q=80',
+      'integration',
+      JSON.stringify(['Displays', 'Audio', 'Video Conferencing', 'Control', 'Automation']),
+      3,
+      'published'
+    ],
+    [
+      'installation-commissioning',
+      'Installation & Commissioning',
+      'Craftsmanship',
+      'Precision physical installation and acoustic/optical calibration.',
+      'Certified technicians handle structured cabling, precision mounting, and exact acoustic/optical alignment ensuring components perform as intended.',
+      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+      'installation',
+      JSON.stringify(['Installation', 'Configuration', 'Testing', 'Commissioning']),
+      4,
+      'published'
+    ],
+    [
+      'programming-automation',
+      'Programming & Automation',
+      'Smart Spaces',
+      'Intelligent control experiences that make complex technology effortless to operate.',
+      'Custom UI design for touchpanels, keypads, and automated scheduling coordinating AV, lighting, and shading in response to human presence.',
+      'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1200&q=80',
+      'automation',
+      JSON.stringify(['Room Control', 'Automation', 'Scenes', 'Lighting', 'AV Control']),
+      5,
+      'published'
+    ],
+    [
+      'testing-handover',
+      'Testing & Handover',
+      'Quality Assured',
+      'Rigorous calibration, documentation, and client team onboarding.',
+      'Every system is tested, calibrated, and prepared for handover with as-built documentation packages and warranty certifications.',
+      'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1200&q=80',
+      'testing',
+      JSON.stringify(['Testing', 'Calibration', 'Training', 'Documentation', 'Handover']),
+      6,
+      'published'
+    ],
+    [
+      'support-maintenance',
+      'Support & Maintenance',
+      'Long-term Reliability',
+      'Proactive system monitoring and dedicated technical assistance.',
+      'Ongoing preventative maintenance, SLA support agreements, rapid dispatch, and lifecycle firmware management.',
+      'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=1200&q=80',
+      'support',
+      JSON.stringify(['Technical Support', 'Maintenance', 'System Health', 'Troubleshooting', 'Upgrades']),
+      7,
+      'published'
+    ],
+    [
+      'home-cinema',
+      'Private Screening Rooms & Home Cinema',
+      'Cinematic Excellence',
+      'Reference-grade 4K/8K HDR visuals and Dolby Atmos spatial audio calibrated to studio precision.',
+      'Immersive projection, reference architectural audio, and acoustic isolation engineered around the ultimate luxury private cinema experience.',
+      'https://images.unsplash.com/photo-1595769816263-9b910be24d5f?auto=format&fit=crop&w=1200&q=80',
+      'cinema',
+      JSON.stringify(['Architectural 3D Acoustic Simulation', 'Commercial-Grade Sound Isolation', 'Concealed High-Fidelity Audio Enclosures']),
+      8,
+      'published'
+    ],
+    [
+      'corporate-av',
+      'Corporate AV & Boardroom Integration',
+      'Enterprise Collaboration',
+      'Mission-critical conferencing and collaboration environments designed for clarity.',
+      'Unified enterprise communications, beamforming ceiling audio arrays, and seamless one-touch Microsoft Teams / Zoom Room integrations.',
+      'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=1200&q=80',
+      'corporate',
+      JSON.stringify(['Intelligent Camera Tracking', 'Beamforming Microphone Arrays', 'One-Touch Meeting Start']),
+      9,
+      'published'
+    ],
+    [
+      'lighting-solutions',
+      'Intelligent Architectural Lighting',
+      'Atmospheric Luxury',
+      'Circadian rhythm lighting and automated scene recall transforming how spaces feel.',
+      'Tunable white, DALI-2 protocols, and architectural fixture automation synchronized with natural daylight cycles.',
+      'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1200&q=80',
+      'lighting',
+      JSON.stringify(['Circadian Rhythm Tuning', 'DALI-2 Protocol Integration', 'Architectural Scene Presets']),
+      10,
+      'published'
+    ],
+    [
+      'video-walls',
+      'High-Impact Video Walls',
+      'Visual Scale',
+      'Direct-view LED and ultra-narrow bezel displays engineered for command and retail impact.',
+      'High-density microLED video walls delivering ultra-high contrast, zero-latency processing, and 24/7 mission-critical reliability.',
+      'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1200&q=80',
+      'videowall',
+      JSON.stringify(['Direct-View MicroLED Displays', 'Zero-Latency Video Processing', '24/7 Mission-Critical Reliability']),
+      11,
       'published'
     ]
   ];
   for (const s of services) {
     sqliteDb.run(
-      `INSERT OR IGNORE INTO services (slug, title, badge, tagline, description, icon_key, specs, features, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT OR REPLACE INTO services (slug, title, badge, tagline, description, image, icon_key, features, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       s
     );
   }
@@ -563,29 +628,34 @@ function seedSqliteData() {
   ];
   for (const t of testimonials) {
     sqliteDb.run(
-      `INSERT INTO testimonials (name, role, quote, avatar, rating, department, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT OR IGNORE INTO testimonials (name, role, quote, avatar, rating, department, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       t
     );
   }
 
-  // Default Settings
+  // Official Global Settings
   const settings = [
-    ['company_name', 'Hysys Technologies Pvt. Ltd.', 'company'],
-    ['company_phone', '+91 (80) 4567-8900', 'contact'],
-    ['company_email', 'contact@hysys.com', 'contact'],
-    ['support_email', 'support@hysys.com', 'contact'],
-    ['careers_email', 'careers@hysys.com', 'contact'],
-    ['office_address', 'Level 4, Hysys Tech Park, Outer Ring Road, Bangalore - 560103, India', 'contact'],
-    ['announcement_banner_enabled', 'true', 'banner'],
-    ['announcement_banner_text', '✨ Experience our newly launched Bangalore Experience Centre - Book a Private Demo', 'banner'],
-    ['announcement_banner_link', '/contact', 'banner'],
-    ['metric_projects_completed', '450+', 'metrics'],
-    ['metric_luxury_cinemas', '180+', 'metrics'],
-    ['metric_client_satisfaction', '99.4%', 'metrics'],
-    ['metric_industry_awards', '24', 'metrics'],
-    ['social_linkedin', 'https://linkedin.com/company/hysys-technologies', 'social'],
-    ['social_instagram', 'https://instagram.com/hysys_technologies', 'social'],
-    ['social_youtube', 'https://youtube.com/@hysystechnologies', 'social']
+    ['company_name', 'Hysys AV Technologies Private Limited', 'general'],
+    ['company_phone', '+91 94888 75459', 'general'],
+    ['company_email', 'info@hysys.in', 'general'],
+    ['support_email', 'support@hysys.in', 'general'],
+    ['careers_email', 'careers@hysys.in', 'general'],
+    ['office_address', '23, First Floor, Kongu Nagar, Ramanathapuram, Coimbatore, Tamil Nadu, India - 641045', 'general'],
+    ['announcement_banner_enabled', 'true', 'general'],
+    ['announcement_banner_text', 'Bespoke AV Integration & Architectural Automation for Enterprise & Luxury Residences.', 'general'],
+    ['announcement_banner_link', '/experience', 'general'],
+    ['stat1_num', '10+', 'stats'],
+    ['stat1_label', 'Years Engineering Mastery', 'stats'],
+    ['stat1_desc', 'Specialized in mission-critical commercial & luxury residential spaces.', 'stats'],
+    ['stat2_num', '500+', 'stats'],
+    ['stat2_label', 'Enterprise & Luxury Spaces', 'stats'],
+    ['stat2_desc', 'Boardrooms, NOCs, private screening theatres and automated architectural estates.', 'stats'],
+    ['stat3_num', '100%', 'stats'],
+    ['stat3_label', 'Certified Global Protocols', 'stats'],
+    ['stat3_desc', 'Certified across Crestron Master, KNX International, Dante Level 3 and THX.', 'stats'],
+    ['stat4_num', '24/7', 'stats'],
+    ['stat4_label', 'Proactive System Monitoring', 'stats'],
+    ['stat4_desc', 'Telemetry diagnostics, remote management and dedicated field engineering.', 'stats']
   ];
   for (const st of settings) {
     sqliteDb.run(`INSERT OR REPLACE INTO settings (key_name, key_value, group_name) VALUES (?, ?, ?)`, st);
