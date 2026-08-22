@@ -1653,7 +1653,9 @@ async function renderSettings() {
                 <input type="text" class="form-control" name="announcement_banner_link" value="${escapeHtml(settings.announcement_banner_link || '')}" />
               </div>
             </div>
-          <div style="text-align: right;">
+          </div>
+
+          <div style="text-align: right; margin-top: 16px;">
             <button type="submit" class="btn btn-primary" style="padding: 12px 28px;">
               💾 Save Site Settings
             </button>
