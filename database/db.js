@@ -290,7 +290,10 @@ function runSqliteMigrations() {
 function seedSqliteData() {
   console.log('[DB] Seeding default records into SQLite database...');
 
-  // Default admin: admin / Admin@123456
+  // 1. Clean demo placeholder jobs
+  sqliteDb.run(`DELETE FROM jobs WHERE title IN ('Senior AV Systems Integration Engineer', 'Smart Automation Programmer (Crestron / KNX)', 'Acoustic Design & Spatial Audio Specialist')`);
+
+  // 2. Default admin: admin / Admin@123456
   sqliteDb.run(
     `INSERT OR IGNORE INTO admins (username, email, password_hash, role) VALUES (?, ?, ?, ?)`,
     ['admin', 'admin@hysys.com', DEFAULT_ADMIN_PASS_HASH, 'superadmin']
