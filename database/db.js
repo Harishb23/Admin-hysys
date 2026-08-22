@@ -230,6 +230,7 @@ function runSqliteMigrations() {
           badge TEXT,
           tagline TEXT,
           description TEXT,
+          image TEXT,
           icon_key TEXT,
           specs TEXT,
           features TEXT,
@@ -239,6 +240,9 @@ function runSqliteMigrations() {
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
+
+      // Ensure missing columns in existing SQLite files
+      sqliteDb.run(`ALTER TABLE services ADD COLUMN image TEXT;`, () => {});
 
       sqliteDb.run(`
         CREATE TABLE IF NOT EXISTS testimonials (
@@ -599,12 +603,15 @@ function seedSqliteData() {
       'published'
     ]
   ];
-  for (const s of services) {
-    sqliteDb.run(
-      `INSERT OR REPLACE INTO services (slug, title, badge, tagline, description, image, icon_key, features, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      s
-    );
-  }
+  // Ensure image column exists on services table before inserting
+  sqliteDb.run(`ALTER TABLE services ADD COLUMN image TEXT;`, () => {
+    for (const s of services) {
+      sqliteDb.run(
+        `INSERT OR REPLACE INTO services (slug, title, badge, tagline, description, image, icon_key, features, order_index, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        s
+      );
+    }
+  });
 
   // Default Testimonials
   const testimonials = [
